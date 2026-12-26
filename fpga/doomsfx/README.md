@@ -60,6 +60,26 @@ SFXBANK.BIN found in /DOOM32XSD/ and copied by the MCU into the second PSRAM, ev
 (120 / 1, 162 / 1) then right only (1 / 220), the rocket crossing from the left (152 / 37) to both, six at once the loudest
 (232 / 331). ("COPIED IN 16 MS" is not the copy's time: the SH2's vblank count stops while it waits with interrupts off.)
 
+## Kit 7 (26 Dec 2026): 8 bits a sample (the owner: "is the that max quality we can get?" - "8-bit Go")
+
+- A music file's header word 1 **bit 2: 8-bit codes** (`model/doomsfx.h` `SFX_MUSIC_8BIT`). A stereo frame is a word, the
+  left sample's byte high; a mono file two samples a word. A byte: the sign, and a size m of 7 bits - linear to 63, then
+  8 steps an octave up to 15,360 - times IMA's step table >> 4; the index moves by {-1, 0, 1, 3, 6, 9, 11, 12}[m >> 4].
+  One multiply a side (a state of its own). Chosen on four of the owner's tracks (44,100 Hz, 60 s each): the error under
+  the music is 46-48 dB on two DOOM tracks where IMA's 4 bits give 28, and 55-57 dB on two Tomb Raider tracks where
+  IMA gives 34 - 19 to 22 dB less noise. A stereo 44,100 Hz track is 88,200 bytes a second (706 kbit/s: half of the
+  disc's). `tools/make_music.py` writes these now (`--4bit`: kit 6's files); `tools/ima_enc.c 8` is the encoder, with
+  the model's decoder inside.
+- **The queue is 256 words** (two halves of 128 in logic, the half chosen a clock after the read) and is **filled 4
+  words a sample** (kit 6: 128, 1): an 8-bit stereo track takes a word a sample, so 256 words are the 5.8 ms that 128
+  were for kit 6, and the queue is full again 1.5 ms after a copy.
+- Kit 6's and kit 3's files play as before, sample for sample.
+- In Verilator the core equals the model, 0 samples different: an 8-bit stereo file streamed (the MCU's copy 80, 140
+  and 330 samples long, with the starved feeder, with bursts of effects), an 8-bit mono file streamed and from the
+  chip's start, an 8-bit stereo file beside the bank, kit 6's 4-bit file streamed, kit 3's mono 22,050 Hz file; the
+  status words equal. **Not built with Quartus yet, not on the console.** The queue is twice kit 6's registers: the
+  fit and the timing are the open questions.
+
 ## Kit 6 (24 Dec 2026): the music at the disc's own rate (the owner: "how close can we get without effecting fps?")
 
 - A music file's header word 1 **bit 1: 44,100 Hz**. The core decodes a frame every output sample and makes none in

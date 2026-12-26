@@ -143,7 +143,7 @@ static void fx_alloff(void) { fx_b(0xC0); }
    at a time into the cart's SRAM ring (512 KB; src-md/sd_fs.c sd_stream_piece), the core plays it from there and tells
    where it is (status word 8: the ring's word / 4).  fx_stream_feed, once a tic, asks for the next piece when the ring
    has room (one piece a call at most). */
-#define fx_stream (fx_avail && fx_kit >= 6)   /* (V18's files are 44,100 Hz: kit 6) */
+#define fx_stream (fx_avail && fx_kit >= 7)   /* (V20's files are 8 bits a sample: kit 7) */
 int fx_strm_msps = -1;                  /* V18: how long both SH2s stood still for the stream's pieces, in 1/16 ms a
                                            second (-1: no stream) - the
                                            Audio options show it (o_main.c) */
@@ -187,9 +187,12 @@ void fx_stream_feed(void)
 			fx_strm_held = FX_CART(0x3FFE12);
 		}
 	}
-	if (ahead > 0x80000 - 0x8000)              /* the ring is full (a piece is 8 KB; the core's queue is behind its place) */
-		return;
+	/* V20: an 8-bit stereo track is 88 KB a second - 11 pieces; the game can run slower than that, so two pieces a
+	   call while less than 256 KB (2.9 s) is ahead */
+	for (int k = 0; k < (ahead < 0x40000 ? 2 : 1); k++)
 	{
+		if (ahead > 0x80000 - 0x8000)          /* the ring is full (a piece is 8 KB; the core's queue is behind its place) */
+			return;
 		/* (the 68000 times it, by the Genesis' lines: src-md/sd_fs.c sd_stream_piece_t.  The SH2's WDT, which
 		   I_GetFRTCounter reads, only runs in the debug display, and its FRT is the 32X's own) */
 		while (MARS_SYS_COMM0);
@@ -199,8 +202,10 @@ void fx_stream_feed(void)
 		n = *(volatile unsigned *)&MARS_SYS_COMM8;
 		fx_strm_wait += n >> 16;
 		n &= 0xFFFF;
+		if (!n) return;
+		fx_strm_fed += n;
+		ahead += n;
 	}
-	if (n) fx_strm_fed += n;
 }
 /* the room: a sky overhead - a long faint echo; indoors - the taller and the more walls, the bigger and the louder */
 static void fx_room_update(void)

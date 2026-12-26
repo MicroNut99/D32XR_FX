@@ -24,3 +24,4 @@ cd32x/subcpu/preload_names.h
 build_*.txt
 __pycache__/
 fpga/doomsfx/quartus/*.rbf
+fpga/doomsfx/sim/obj_dir/
