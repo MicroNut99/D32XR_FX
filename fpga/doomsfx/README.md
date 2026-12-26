@@ -77,8 +77,9 @@ SFXBANK.BIN found in /DOOM32XSD/ and copied by the MCU into the second PSRAM, ev
 - In Verilator the core equals the model, 0 samples different: an 8-bit stereo file streamed (the MCU's copy 80, 140
   and 330 samples long, with the starved feeder, with bursts of effects), an 8-bit mono file streamed and from the
   chip's start, an 8-bit stereo file beside the bank, kit 6's 4-bit file streamed, kit 3's mono 22,050 Hz file; the
-  status words equal. **Not built with Quartus yet, not on the console.** The queue is twice kit 6's registers: the
-  fit and the timing are the open questions.
+  status words equal. **Built (the owner's Quartus Lite 25.1, 26 Dec 2026): 11,826 logic elements
+  (77 %; kit 6: 8,756), 34 multiplier elements, the memory bits unchanged, every slack positive (the tightest
+  0.159 ns); `mega-pro.rbf` md5 `b7ae805f086fd30e15fbb2bd1fc0f710`. Not on the console yet.**
 
 ## Kit 6 (24 Dec 2026): the music at the disc's own rate (the owner: "how close can we get without effecting fps?")
 
