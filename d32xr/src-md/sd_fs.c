@@ -69,7 +69,7 @@ static int32_t sd_sizes[SD_MAXFILES];
 static int8_t sd_count = 0;
 static int8_t sd_open_now = -1;         /* the file the MCU has open */
 static int32_t sd_pos_now = 0;          /* the MCU's place in it */
-static char sd_path[SD_NAMELEN + 16];
+static char sd_path[SD_NAMELEN + 20];    /* (V21: + the file's folder, "WAD/") */
 /* the strings used while RV = 1 are in work RAM: the cart's .rodata is not at 0x880000 then */
 static char sd_folder[] = SD_FOLDER;
 static char sd_dirfile[] = SD_DIRFILE;
@@ -605,6 +605,28 @@ static int sd_make_path(const char *name)
         name++;
     for (j = 0; f[j]; j++)
         sd_path[i++] = f[j];
+#ifndef CARTX
+    /* V21 (the owner, 27 Dec 2026: "move the files using their file extensions, to thier respective three letter folder
+       names.  Except music files .bin.  Move those to a folder called: mus"): NAME.EXT is in EXT/ - WAD/, BIN/, ROQ/ -
+       and MUSnn.BIN in MUS/.  The .32x and mega-pro.rbf stay in SD_FOLDER.  The PRO only: the X series reads the one
+       folder */
+    {
+        int n = 0, slash = 0;
+        while (name[n] && name[n] != ';') {
+            if (name[n] == '/' || name[n] == '\\') slash = 1;
+            n++;
+        }
+        if (!slash && n > 4 && name[n - 4] == '.') {
+            const char *e = &name[n - 3];
+            if (n == 9 && (name[0] | 32) == 'm' && (name[1] | 32) == 'u' && (name[2] | 32) == 's'
+                && name[3] >= '0' && name[3] <= '9' && name[4] >= '0' && name[4] <= '9')
+                e = name;                                   /* MUSnn.BIN: "MUS" */
+            for (j = 0; j < 3; j++)
+                sd_path[i++] = (e[j] >= 'a' && e[j] <= 'z') ? (char)(e[j] - 32) : e[j];
+            sd_path[i++] = '/';
+        }
+    }
+#endif
     for (j = 0; name[j] && name[j] != ';'; j++) {
         if (i >= (int)sizeof(sd_path) - 1)
             return 0;

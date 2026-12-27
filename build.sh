@@ -505,6 +505,11 @@ if end >= 0x3FFC00:
 print('    the ROM ends at 0x%06X, below the sound core\'s window (0x3FFC00)' % end)
 PYEOF
   [ -f "$HERE/fpga/doomsfx/quartus/mega-pro.rbf" ] && cp "$HERE/fpga/doomsfx/quartus/mega-pro.rbf" "$SDF/"
+  # V21 (the owner, 27 Dec 2026): the files in folders by their extensions (src-md/sd_fs.c sd_make_path) - WAD/, BIN/
+  # (DIR.BIN, the effects' banks), ROQ/, and MUS/ for MUSnn.BIN; the .32x, mega-pro.rbf and the texts stay beside them
+  mkdir -p "$SDF/WAD" "$SDF/BIN" "$SDF/ROQ" "$SDF/MUS"
+  mv "$SDF"/MUS[0-9][0-9].BIN "$SDF/MUS/" 2>/dev/null || true
+  mv "$SDF"/*.WAD "$SDF/WAD/"; mv "$SDF"/*.BIN "$SDF/BIN/"; mv "$SDF"/*.ROQ "$SDF/ROQ/" 2>/dev/null || true
   echo "==> the SD card (Mega EverDrive PRO): discs/$NAME/DOOM32X_SDFX/ to the card's root (the WADs, SOUNDS.WAD,"
   echo "    SFXBANK.BIN, MUSnn.BIN), the game, $NAME.32x, and mega-pro.rbf (fpga/doomsfx) are all in it; no .cue there."
   echo "    A Sega CD with a disc in its drive plays that disc's CD music; without one the FPGA plays MUSnn.BIN."

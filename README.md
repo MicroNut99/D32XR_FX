@@ -151,7 +151,7 @@ into the cart again.
 | 5. DOOM 32X+CD (cartridge + disc) | a flash cart with the 32X game + the disc in the Sega CD | `CARTCD=1 DISC_NAME=DOOM32XCD_V5 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32XCD_V5/`: `DOOM32XCD_V5.32x` (the cartridge ROM, for the SD card) + `DOOM32XCD_V5.cue` / `.bin` |
 | 5x. DOOM 32X+CD for the X series | Mega EverDrive X3 / X5 / X7 + the disc in the Sega CD | `CARTCD=1 EDX=1 BRAMSAVE=1 DISC_NAME=DOOM32XCD_X_V9 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32XCD_X_V9/` (the save in the Sega CD's backup RAM) |
 | 5m. DOOM 32X+CD, MiSTer test | retrorepair's Mega Drive + Mega CD + 32X core for the MiSTer (not run on one yet) | `CARTCD=1 MISTER=1 DISC_NAME=DOOM32XCD_MISTER_TEST1 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32XCD_MISTER_TEST1/`: version 5 with diagnostics (`d32xr/mister_diag.h`): the cartridge summed at the start and before the texture list is read, the save RAM switched off when it is wrong, and a screen to photograph for that, a crash, an error or 45 s of nothing. For the MiSTer the `.32x` goes beside the `.cue` as `cart.rom`, with a US BIOS as `cd_bios.rom` |
-| 6. DOOM from the SD card | Mega EverDrive PRO + 32X (+ a Sega CD for the CD audio and effects) | `CARTSD=1 DISC_NAME=DOOM32X_SDFX_V20 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32X_SDFX_V20/`: `DOOM32X_SDFX_V20.32x` + `DOOM32X_SDFX/` (the WADs, SOUNDS.WAD) - section "CARTSD" |
+| 6. DOOM from the SD card | Mega EverDrive PRO + 32X (+ a Sega CD for the CD audio and effects) | `CARTSD=1 DISC_NAME=DOOM32X_SDFX_V21 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32X_SDFX_V20/`: `DOOM32X_SDFX_V20.32x` + `DOOM32X_SDFX/` (the WADs, SOUNDS.WAD) - section "CARTSD" |
 | **7. DOOM from the SD card, Mega EverDrive X7** | Mega EverDrive X7 (X5: not tried) + 32X + a Sega CD (no disc needed) | `CARTX=1 DISC_NAME=DOOM32X_SDFX_X7_V7 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32X_SDFX_X7_V7/`: `DOOM32X_SDFX_X7_V7.32x` + `DOOM32X_SDFX/` (the PRO's folder and `DOOM32X.SAV`) - section "CARTX" |
 
 **Not releases - Plutonia, with `ADDED_WADS=1` added to each command.** With its own walls, floors and skies (`PLUTEX=1`, section "Plutonia's own walls, floors and
@@ -704,6 +704,14 @@ to. V11 with a Sega CD and an empty tray asked its Sub-CPU for the effects from 
   run slower). In ares: **38 ms a second (3.8 %)** for the stream where V18's 4-bit files took 18, 0 samples held, the
   test tracks' tones whole on both sides through a level. **On the console (27 Dec 2026, the owner's two
   clips): 37.7 and 36.8 ms a second, 0 samples held - "The new 8bit rbf works".** V19's `.rbf` and music files do not go with V20 (kit 7, new `MUSnn.BIN`).
+- **V21: the card's folder in folders** (27 Dec 2026, the owner: "move the files using their file extensions, to thier
+  respective three letter folder names. Except music files .bin. Move those to a folder called: mus"). On the PRO
+  `DOOM32X_SDFX/` now holds the `.32x`, `mega-pro.rbf` and the texts, and `WAD/` (the WADs, `SOUNDS.WAD`), `BIN/`
+  (`DIR.BIN`, `SFXBANK.BIN`, `SFXPK.BIN`, `SFXBR.BIN`), `MUS/` (`MUSnn.BIN`), `ROQ/` (`IDLOGO.ROQ`): `sd_fs.c`
+  `sd_make_path` puts a file's extension (or `MUS` for `MUSnn.BIN`) before its name; `build.sh` moves the files. Nothing
+  else changed; the X series build reads the one folder as before. V21 does not read V20's flat folder. In ares: the
+  intro movie, the menu, DOOM's first level, its effects and its music from the new folders, no RV read. Not on the
+  console yet.
 - **V19: the FPGA's output at half** (25 Dec 2026). V18 on the console: 19.0 ms a second for the 44,100 Hz stream
   (1.9 %; ares said 18), 29-30 samples held a track (once, at its start: not counting up), and crackling in busy
   scenes that went away with the CD volume down - the owner: "the SFX default output needs to go down with it". A voice
