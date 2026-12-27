@@ -79,7 +79,8 @@ SFXBANK.BIN found in /DOOM32XSD/ and copied by the MCU into the second PSRAM, ev
   chip's start, an 8-bit stereo file beside the bank, kit 6's 4-bit file streamed, kit 3's mono 22,050 Hz file; the
   status words equal. **Built (the owner's Quartus Lite 25.1, 26 Dec 2026): 11,826 logic elements
   (77 %; kit 6: 8,756), 34 multiplier elements, the memory bits unchanged, every slack positive (the tightest
-  0.159 ns); `mega-pro.rbf` md5 `b7ae805f086fd30e15fbb2bd1fc0f710`. Not on the console yet.**
+  0.159 ns); `mega-pro.rbf` md5 `b7ae805f086fd30e15fbb2bd1fc0f710`. On the console 27 Dec 2026 (DOOM32X_SDFX V20): 36.8-37.7 ms a second
+  for the stream, 0 samples held.**
 
 ## Kit 6 (24 Dec 2026): the music at the disc's own rate (the owner: "how close can we get without effecting fps?")
 

@@ -702,8 +702,8 @@ to. V11 with a Sega CD and an empty tray asked its Sub-CPU for the effects from 
   in stereo, half of the disc's. The game asks for kit 7; the 68000 counts a file's words by its header's bit 2; the
   feeder takes two 8 KB pieces a call while less than 256 KB is ahead (11 pieces a second are needed, and the game can
   run slower). In ares: **38 ms a second (3.8 %)** for the stream where V18's 4-bit files took 18, 0 samples held, the
-  test tracks' tones whole on both sides through a level. **The core is not built with Quartus yet; not on the
-  console.** V19's `.rbf` and music files do not go with V20 (kit 7, new `MUSnn.BIN`).
+  test tracks' tones whole on both sides through a level. **On the console (27 Dec 2026, the owner's two
+  clips): 37.7 and 36.8 ms a second, 0 samples held - "The new 8bit rbf works".** V19's `.rbf` and music files do not go with V20 (kit 7, new `MUSnn.BIN`).
 - **V19: the FPGA's output at half** (25 Dec 2026). V18 on the console: 19.0 ms a second for the 44,100 Hz stream
   (1.9 %; ares said 18), 29-30 samples held a track (once, at its start: not counting up), and crackling in busy
   scenes that went away with the CD volume down - the owner: "the SFX default output needs to go down with it". A voice
