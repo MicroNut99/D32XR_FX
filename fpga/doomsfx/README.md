@@ -138,3 +138,21 @@ With no disc in a Sega CD (or no Sega CD), the CD audio tracks come from the SD 
   immediate issues"): the 9 games of the menu (DOOM ULTIMATE, DOOM II, DEMONFEAR, DOOM2 TWID, PLUTONIA, RESURRECTION,
   REVOLUTION, SCYTHE, TNT EVILUTION) and the sound packs (Audio: Sfx default / perk / brutal). Not yet played through:
   every level of the new games (ares loaded and played each for ~25 s).
+
+## A better encoder, tried (27 Dec 2026): `tools/mus_enc.c`
+
+The owner asked for adpcm-xq (David Bryant, BSD-3-Clause) to be looked at. It writes IMA ADPCM of 2 to 5 bits in
+blocks with headers: nothing of it plays here as it is (our files are one stream, and 8-bit codes are our own). Its
+two ideas were taken into an encoder for our two formats, `mus_enc 4|8 [-l<depth>] [-f] [-d]`: looking some samples
+ahead before a code is chosen, and shaping the noise by the source. The core, the games and their cost do not change.
+Measured on 40 s of four of the owner's tracks, the noise under the music, A-weighted (dB; flat in brackets):
+
+| | 4-bit as shipped | 4-bit, `-l4` | 8-bit as shipped | 8-bit, `-l4` |
+|---|---|---|---|---|
+| DOOM track 2 | 24.8 (27.4) | 27.3 (27.0) | 44.2 (46.5) | 46.4 (45.9) |
+| DOOM track 10 | 25.3 (28.4) | 27.8 (28.0) | 45.1 (47.8) | 47.2 (47.0) |
+| Tomb Raider, The Lost Valley | 39.5 (38.7) | 40.0 (36.5) | 57.5 (56.6) | 58.2 (54.6) |
+| Tomb Raider, the theme | 37.7 (36.0) | 37.9 (33.5) | 55.6 (53.9) | 56.1 (51.7) |
+
+0.2 to 2.5 dB less audible noise: real, small, and far from the 19 dB between 4 and 8 bits. `make_music.py` still uses
+`ima_enc.c`; the shipped files are not re-made.
