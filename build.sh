@@ -509,12 +509,19 @@ PYEOF
   # (DIR.BIN, the effects' banks), ROQ/, and MUS/ for MUSnn.BIN; the .32x, mega-pro.rbf and the texts stay beside them
   mkdir -p "$SDF/WAD" "$SDF/BIN" "$SDF/ROQ" "$SDF/MUS"
   mv "$SDF"/MUS[0-9][0-9].BIN "$SDF/MUS/" 2>/dev/null || true
+  # the player's readme (the owner, 28 Dec 2026: "copy the readme to the game folder PLAYERS_README.md"): the
+  # repository's PLAYERS_README.md with this build's name, and sdfolder/'s note in each folder; Fusion's own README.TXT
+  # stays as it is; CREDITS.md as CREDITS.TXT
+  sed -e "s/@VERSION@/${NAME#DOOM32X_SDFX_}/" -e "s/@ROM@/$NAME.32x/g" "$HERE/PLAYERS_README.md" > "$SDF/PLAYERS_README.md"
+  for d in WAD BIN MUS ROQ; do cp "$HERE/sdfolder/$d/README.TXT" "$SDF/$d/README.TXT"; done
+  cp "$HERE/CREDITS.md" "$SDF/CREDITS.TXT"
   # V22 (the owner, 27 Dec 2026: a choice of music quality): the same tracks twice more - MUM/ medium (8-bit, 22,050 Hz:
   # half MUS/'s data) and MUL/ low (4-bit, 22,050 Hz: a quarter).  The Audio options' "Quality" row shows the sets on the
   # card (src-md/sd_fs.c sd_mus_sets); MUSSETS=0 leaves them out
   if [ "${MUSSETS:-1}" != 0 ]; then
     python3 "$HERE/fpga/doomsfx/tools/make_music.py" "$HERE/discs/$NAME/$NAME.cue" "$SDF/MUM" --22k > /dev/null || { echo "*** MUM failed"; exit 1; }
     python3 "$HERE/fpga/doomsfx/tools/make_music.py" "$HERE/discs/$NAME/$NAME.cue" "$SDF/MUL" --22k --4bit > /dev/null || { echo "*** MUL failed"; exit 1; }
+    cp "$HERE/sdfolder/MUM/README.TXT" "$SDF/MUM/"; cp "$HERE/sdfolder/MUL/README.TXT" "$SDF/MUL/"
     echo "    the music sets: MUS/ (high) $(du -sm "$SDF/MUS" | cut -f1) MB, MUM/ (medium) $(du -sm "$SDF/MUM" | cut -f1) MB, MUL/ (low) $(du -sm "$SDF/MUL" | cut -f1) MB"
   fi
   mv "$SDF"/*.WAD "$SDF/WAD/"; mv "$SDF"/*.BIN "$SDF/BIN/"; mv "$SDF"/*.ROQ "$SDF/ROQ/" 2>/dev/null || true
