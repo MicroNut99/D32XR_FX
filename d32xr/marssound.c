@@ -102,6 +102,7 @@ extern VINT mcd_avail;
    (saved), loaded into the core's bank when it differs from the one there. The effects are the FPGA's with a Sega CD
    attached too, so the packs are offered then as well (the owner: "if I am wrong then leave them enabled") */
 VINT sfxpack = 0;
+VINT musicq = 0;                /* V22: the SD card's music set - 0 high (MUS/), 1 medium (MUM/), 2 low (MUL/) */
 static VINT fx_pack_loaded = 0;
 #define fx_music (fx_avail && fx_kit >= 3)
 static void fx_lr(int sep, int vol, int *l, int *r)
@@ -942,22 +943,45 @@ int S_PreUpdateSounds(void)
 
 #ifdef CARTSD
 int S_SfxPacksAvailable(void) { return fx_avail; }
+
+static void fx_song_again(void);
+/* V22: the Audio options' "Quality" row - the next (dir 1) or the one before (-1) of the music sets on the card
+   (marshw.c mars_mus_sets: bit 0 high, 1 medium, 2 low); the song starts again from the new set.  1 if it changed */
+int S_MusicSetStep(int dir)
+{
+	extern uint8_t mars_mus_sets;
+	int q = musicq;
+	do {
+		q += dir;
+		if ((unsigned)q > 2)
+			return 0;
+	} while (!((mars_mus_sets >> q) & 1));
+	musicq = q;
+	fx_song_again();
+	return 1;
+}
 int S_SegaCDRowAvailable(void) { return fx_avail && mcd_avail; }
 
 /* the Audio options' "Sega CD" row changed (o_main.c): the effects playing stop, the song starts again from its source */
-void S_SegaCDUseChanged(int old)
+static void fx_song_again(void)             /* the song from its source again (the Sega CD row, the music set) */
 {
 	int savemus = curmusic, savecd = curcdtrack, saveloop = muslooping;
+	if (musictype != mustype_cd)
+		return;
+	S_StopSong();
+	fx_mus_track = 0;
+	curmusic = mus_none; curcdtrack = cdtrack_none; muslooping = -1;
+	S_StartSong(savemus, saveloop, savecd);
+}
+
+void S_SegaCDUseChanged(int old)
+{
 	if ((old ^ segacd_use) & 1) {
 		fx_alloff();
 		Mars_MCDClearSfx();
 	}
-	if (((old ^ segacd_use) & 2) && musictype == mustype_cd) {
-		S_StopSong();
-		fx_mus_track = 0;
-		curmusic = mus_none; curcdtrack = cdtrack_none; muslooping = -1;
-		S_StartSong(savemus, saveloop, savecd);
-	}
+	if ((old ^ segacd_use) & 2)
+		fx_song_again();
 }
 
 static void fx_pack_update(void)
@@ -1154,7 +1178,7 @@ static void S_PlayCDTrack(int playtrack, int looping)
 #ifdef CARTSD
 	/* the music not the Sega CD's (its row): 0x4000 asks src-md/crt0.s start_cd for the SD card's file, a disc or not */
 	/* V16: 0x2000 - as a stream (kit 5), 0x1000 its loop (Mars_PlayTrack's own loop bit is masked off on the way) */
-	Mars_PlayTrack(1, playtrack | (fx_music && mcd_avail && !(segacd_use & 2) ? 0x4000 : 0) | (fx_stream ? 0x2000 | (looping ? 0x1000 : 0) : 0), cd_pwad_name, -1, 0, looping);
+	Mars_PlayTrack(1, playtrack | (fx_music && mcd_avail && !(segacd_use & 2) ? 0x4000 : 0) | (fx_stream ? 0x2000 | (looping ? 0x1000 : 0) | (musicq << 8) : 0), cd_pwad_name, -1, 0, looping);
 #else
 	Mars_PlayTrack(1, playtrack, cd_pwad_name, -1, 0, looping);
 #endif

@@ -151,7 +151,7 @@ into the cart again.
 | 5. DOOM 32X+CD (cartridge + disc) | a flash cart with the 32X game + the disc in the Sega CD | `CARTCD=1 DISC_NAME=DOOM32XCD_V5 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32XCD_V5/`: `DOOM32XCD_V5.32x` (the cartridge ROM, for the SD card) + `DOOM32XCD_V5.cue` / `.bin` |
 | 5x. DOOM 32X+CD for the X series | Mega EverDrive X3 / X5 / X7 + the disc in the Sega CD | `CARTCD=1 EDX=1 BRAMSAVE=1 DISC_NAME=DOOM32XCD_X_V9 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32XCD_X_V9/` (the save in the Sega CD's backup RAM) |
 | 5m. DOOM 32X+CD, MiSTer test | retrorepair's Mega Drive + Mega CD + 32X core for the MiSTer (not run on one yet) | `CARTCD=1 MISTER=1 DISC_NAME=DOOM32XCD_MISTER_TEST1 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32XCD_MISTER_TEST1/`: version 5 with diagnostics (`d32xr/mister_diag.h`): the cartridge summed at the start and before the texture list is read, the save RAM switched off when it is wrong, and a screen to photograph for that, a crash, an error or 45 s of nothing. For the MiSTer the `.32x` goes beside the `.cue` as `cart.rom`, with a US BIOS as `cd_bios.rom` |
-| 6. DOOM from the SD card | Mega EverDrive PRO + 32X (+ a Sega CD for the CD audio and effects) | `CARTSD=1 DISC_NAME=DOOM32X_SDFX_V21 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32X_SDFX_V20/`: `DOOM32X_SDFX_V20.32x` + `DOOM32X_SDFX/` (the WADs, SOUNDS.WAD) - section "CARTSD" |
+| 6. DOOM from the SD card | Mega EverDrive PRO + 32X (+ a Sega CD for the CD audio and effects) | `CARTSD=1 DISC_NAME=DOOM32X_SDFX_V22 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32X_SDFX_V20/`: `DOOM32X_SDFX_V20.32x` + `DOOM32X_SDFX/` (the WADs, SOUNDS.WAD) - section "CARTSD" |
 | **7. DOOM from the SD card, Mega EverDrive X7** | Mega EverDrive X7 (X5: not tried) + 32X + a Sega CD (no disc needed) | `CARTX=1 DISC_NAME=DOOM32X_SDFX_X7_V7 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32X_SDFX_X7_V7/`: `DOOM32X_SDFX_X7_V7.32x` + `DOOM32X_SDFX/` (the PRO's folder and `DOOM32X.SAV`) - section "CARTX" |
 
 **Not releases - Plutonia, with `ADDED_WADS=1` added to each command.** With its own walls, floors and skies (`PLUTEX=1`, section "Plutonia's own walls, floors and
@@ -712,6 +712,17 @@ to. V11 with a Sega CD and an empty tray asked its Sub-CPU for the effects from 
   else changed; the X series build reads the one folder as before. V21 does not read V20's flat folder. In ares: the
   intro movie, the menu, DOOM's first level, its effects and its music from the new folders, no RV read. Not on the
   console yet.
+- **V22: the music at three qualities** (27 Dec 2026, the owner: "Giving the player a choice of audio quality vs fps
+  performance", "Music: Low / Medium or High"). No new core: kit 7 plays all three. The Audio options' Music row steps
+  off, fm, low, medium, high; the three are sets of the same tracks on the card - `MUS/` (8-bit, 44,100 Hz: V20's
+  files), `MUM/` (8-bit, 22,050 Hz: half the data), `MUL/` (4-bit, 22,050 Hz: a quarter), made by `build.sh`
+  (`make_music.py --22k`, `--22k --4bit`; `MUSSETS=0` leaves them out). `sd_fs.c` `sd_mus_sets` finds the sets there by
+  their `MUS02.BIN` and tells the SH2 with the CD state (bits 10-8, `marshw.c` `mars_mus_sets`); the SH2 asks for a
+  track with the set in bits 9-8 (`marssound.c` `musicq`, saved with the options); a set not on the card is not
+  offered. The two numbers on the Music row are gone (the owner: "Those wont mean anything to anyone"). The stream
+  costs what its data is: in ares 41.6 ms a second on high, 19.5 on medium, 8.8 on low, 0 samples held (measured
+  before the numbers went). Verilator, kit 7's RTL against the model: an 8-bit 22,050 Hz stereo file and a 4-bit
+  22,050 Hz stereo file streamed, 0 samples different. Not on the console yet.
 - **V19: the FPGA's output at half** (25 Dec 2026). V18 on the console: 19.0 ms a second for the 44,100 Hz stream
   (1.9 %; ares said 18), 29-30 samples held a track (once, at its start: not counting up), and crackling in busy
   scenes that went away with the CD volume down - the owner: "the SFX default output needs to go down with it". A voice

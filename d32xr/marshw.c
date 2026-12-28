@@ -43,6 +43,7 @@ int16_t mars_requested_lines = 224;
 uint16_t mars_framebuffer_height = 224;
 
 uint16_t mars_cd_ok = 0;
+uint8_t mars_mus_sets = 0;      /* V22: the SD card's music sets (bit 0 high, 1 medium, 2 low) */
 #ifdef CARTSD
 int mars_sd_diag[2];
 #endif
@@ -419,6 +420,12 @@ void Mars_UpdateCD(void)
 	mars_sd_diag[1] = *(volatile int *)&MARS_SYS_COMM12;
 #endif
 	mars_num_cd_tracks = (mars_cd_ok >> 2) & 63;
+	mars_mus_sets = (mars_cd_ok >> 8) & 7;
+	{	/* (the saved choice is not on this card: the first set that is) */
+		extern short musicq;        /* (VINT, marssound.c) */
+		if (mars_mus_sets && !((mars_mus_sets >> musicq) & 1))
+			musicq = (mars_mus_sets & 1) ? 0 : (mars_mus_sets & 2) ? 1 : 2;
+	}
 	mars_cd_ok = mars_cd_ok & 0x3;
 }
 

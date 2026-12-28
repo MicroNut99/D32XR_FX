@@ -1559,7 +1559,7 @@ start_cd:
         move.w  #0,0xA15120         /* done */
         bra     main_loop
 19:
-        andi.w  #0x8FFF,0xA15122    /* (bits 14-12 off for the disc's own path: the SD file / stream / loop asks) */
+        andi.w  #0x8CFF,0xA15122    /* (V22: and bits 9-8, the music set) (bits 14-12 off for the disc's own path: the SD file / stream / loop asks) */
 .endif
         tst.w   cd_ok
         beq     2f                  /* couldn't init cd */
@@ -1835,6 +1835,9 @@ read_cdstate:
         or.w    cd_ok,d0
 .ifdef CARTSD
         or.w    sd_ok,d0
+        move.w  sd_mus_have,d1      /* V22: the SD card's music sets, bits 10-8 (marshw.c mars_mus_sets) */
+        lsl.w   #8,d1
+        or.w    d1,d0
 .endif
         move.w  d0,0xA15122
         move.w  #0,0xA15120         /* done */

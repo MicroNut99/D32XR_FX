@@ -105,6 +105,9 @@ VINT	o_musictype, o_sfxdriver;
 extern VINT sfxpack, segacd_use;
 int S_SfxPacksAvailable(void);
 int S_SegaCDRowAvailable(void);
+int S_MusicSetStep(int dir);
+extern VINT musicq;
+extern uint8_t mars_mus_sets;
 void S_SegaCDUseChanged(int old);
 /* CARTSD: no SPCM row (Fusion's streamed packs are on its disc's data track, not on the SD card) - its place is the
    Sfx row's, the Sega CD row under it */
@@ -717,6 +720,15 @@ goback:
 				{
 					switch (itemno) {
 					case mi_music:
+#ifdef CARTSD
+						/* V22 (the owner, 27 Dec 2026: "Music: Low / Medium or High"): off, fm, then the SD card's
+						   music sets - low, medium, high (marssound.c musicq 2, 1, 0; mars_mus_sets: those on the card) */
+						if (o_musictype == mustype_cd && mars_mus_sets)
+						{
+							if (S_MusicSetStep(-1)) clearscreen = 2;
+							break;
+						}
+#endif
 						++o_musictype;
 						if (O_NOSPCM)
 						{
@@ -730,6 +742,10 @@ goback:
 						}
 						if (o_musictype >= mustype_cd && !S_CDAvailable())
 							o_musictype = mustype_fm;
+#ifdef CARTSD
+						if (o_musictype == mustype_cd && mars_mus_sets)    /* from fm: the lowest set there */
+							musicq = (mars_mus_sets & 4) ? 2 : (mars_mus_sets & 2) ? 1 : 0;
+#endif
 						break;
 					case mi_spcmpack:
 						if (++curpack >= numpacks)
@@ -739,6 +755,7 @@ goback:
 					case mi_sfxpack:
 						if (sfxpack < 2) { sfxpack++; sound = sfx_stnmov; clearscreen = 2; }
 						break;
+
 					case mi_segacd:
 						if (segacd_use < 3) { int o = segacd_use++; S_SegaCDUseChanged(o); sound = sfx_stnmov; clearscreen = 2; }
 						break;
@@ -756,6 +773,13 @@ goback:
 				{
 					switch (itemno) {
 					case mi_music:
+#ifdef CARTSD
+						if (o_musictype == mustype_cd && mars_mus_sets && S_MusicSetStep(1))
+						{
+							clearscreen = 2;
+							break;
+						}
+#endif
 						if (--o_musictype < mustype_none)
 							o_musictype = mustype_none;
 						break;
@@ -767,6 +791,7 @@ goback:
 					case mi_sfxpack:
 						if (sfxpack > 0) { sfxpack--; sound = sfx_stnmov; clearscreen = 2; }
 						break;
+
 					case mi_segacd:
 						if (segacd_use > 0) { int o = segacd_use--; S_SegaCDUseChanged(o); sound = sfx_stnmov; clearscreen = 2; }
 						break;
@@ -975,15 +1000,20 @@ void O_Drawer (void)
 		case mustype_cd:
 #ifdef CARTSD
 			{	/* the CD track the game asked for, or FM where the disc has none of this game's songs */
-				extern int cda_now, fx_strm_msps, fx_strm_held;
+				extern int cda_now, fx_strm_msps;
 				char b[20];
 				/* V18: with the music streamed from the SD card, what its pieces cost: the game's wait in ms a second */
-				if (cda_now && fx_strm_msps >= 0)
-					/* and the samples of this track the core held (its queue empty): 0 when all is well */
-					D_snprintf(b, sizeof(b), "%d.%dms %d", fx_strm_msps >> 4, ((fx_strm_msps & 15) * 10) >> 4, fx_strm_held);
+				if (cda_now && fx_strm_msps >= 0 && mars_mus_sets)
+				{
+					/* V22: the SD card's music set by its name (the owner, 27 Dec 2026: no numbers here) */
+					static const char *qname[3] = { "high", "medium", "low" };
+					print(menuitem[mi_music].x + 85, menuitem[mi_music].y, qname[musicq]);
+				}
 				else
+				{
 				D_snprintf(b, sizeof(b), cda_now ? "cda %d" : "cda fm", cda_now);
 				print(menuitem[mi_music].x + 85, menuitem[mi_music].y, b);
+				}
 			}
 #else
 			print(menuitem[mi_music].x + 85, menuitem[mi_music].y, "cda");

@@ -509,6 +509,14 @@ PYEOF
   # (DIR.BIN, the effects' banks), ROQ/, and MUS/ for MUSnn.BIN; the .32x, mega-pro.rbf and the texts stay beside them
   mkdir -p "$SDF/WAD" "$SDF/BIN" "$SDF/ROQ" "$SDF/MUS"
   mv "$SDF"/MUS[0-9][0-9].BIN "$SDF/MUS/" 2>/dev/null || true
+  # V22 (the owner, 27 Dec 2026: a choice of music quality): the same tracks twice more - MUM/ medium (8-bit, 22,050 Hz:
+  # half MUS/'s data) and MUL/ low (4-bit, 22,050 Hz: a quarter).  The Audio options' "Quality" row shows the sets on the
+  # card (src-md/sd_fs.c sd_mus_sets); MUSSETS=0 leaves them out
+  if [ "${MUSSETS:-1}" != 0 ]; then
+    python3 "$HERE/fpga/doomsfx/tools/make_music.py" "$HERE/discs/$NAME/$NAME.cue" "$SDF/MUM" --22k > /dev/null || { echo "*** MUM failed"; exit 1; }
+    python3 "$HERE/fpga/doomsfx/tools/make_music.py" "$HERE/discs/$NAME/$NAME.cue" "$SDF/MUL" --22k --4bit > /dev/null || { echo "*** MUL failed"; exit 1; }
+    echo "    the music sets: MUS/ (high) $(du -sm "$SDF/MUS" | cut -f1) MB, MUM/ (medium) $(du -sm "$SDF/MUM" | cut -f1) MB, MUL/ (low) $(du -sm "$SDF/MUL" | cut -f1) MB"
+  fi
   mv "$SDF"/*.WAD "$SDF/WAD/"; mv "$SDF"/*.BIN "$SDF/BIN/"; mv "$SDF"/*.ROQ "$SDF/ROQ/" 2>/dev/null || true
   echo "==> the SD card (Mega EverDrive PRO): discs/$NAME/DOOM32X_SDFX/ to the card's root (the WADs, SOUNDS.WAD,"
   echo "    SFXBANK.BIN, MUSnn.BIN), the game, $NAME.32x, and mega-pro.rbf (fpga/doomsfx) are all in it; no .cue there."

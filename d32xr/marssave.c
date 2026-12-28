@@ -69,6 +69,7 @@ typedef struct __attribute((packed))
 	uint8_t ticsperframe;
 	int8_t sfxpack;			/* CARTSD: the sound pack (marssound.c; 0 in an older save) */
 	int8_t segacd_use;		/* CARTSD: what a Sega CD plays (marssound.c), +1 (0 in an older save: the default 2) */
+	int8_t musicq;			/* CARTSD V22: the music set (marssound.c), +1 (0 in an older save: high) */
 } saveopts_t;
 
 static char saveslotguard[SRAM_SLOTSIZE - sizeof(savegame_t)] __attribute__((unused));
@@ -207,7 +208,7 @@ static void SaveOptions(void)
 	so.magic2 = SRAM_MAGIC2;
 	so.lowres = lowres;
 #ifdef CARTSD
-	{ extern VINT sfxpack, segacd_use; so.sfxpack = sfxpack; so.segacd_use = segacd_use + 1; }
+	{ extern VINT sfxpack, segacd_use; so.sfxpack = sfxpack; so.segacd_use = segacd_use + 1; { extern VINT musicq; so.musicq = musicq + 1; } }
 #endif
 	D_snprintf(so.spcmDir, sizeof(so.spcmDir), "%s", spcmDir);
 
@@ -269,7 +270,8 @@ static void ReadOptions(void)
 	lowres = so.lowres;
 #ifdef CARTSD
 	{ extern VINT sfxpack, segacd_use; sfxpack = (so.sfxpack >= 0 && so.sfxpack <= 2) ? so.sfxpack : 0;
-	  segacd_use = (so.segacd_use >= 1 && so.segacd_use <= 4) ? so.segacd_use - 1 : 2; }
+	  segacd_use = (so.segacd_use >= 1 && so.segacd_use <= 4) ? so.segacd_use - 1 : 2;
+	  { extern VINT musicq; musicq = (so.musicq >= 1 && so.musicq <= 3) ? so.musicq - 1 : 0; } }
 #endif
 
 	so.spcmDir[sizeof(so.spcmDir)-1] = '\0';

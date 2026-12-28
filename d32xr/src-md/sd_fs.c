@@ -69,6 +69,7 @@ static int32_t sd_sizes[SD_MAXFILES];
 static int8_t sd_count = 0;
 static int8_t sd_open_now = -1;         /* the file the MCU has open */
 static int32_t sd_pos_now = 0;          /* the MCU's place in it */
+static uint8_t sd_musq = 0;             /* V22: the music set asked for - 0 MUS/ (high), 1 MUM/ (medium), 2 MUL/ (low) */
 static char sd_path[SD_NAMELEN + 20];    /* (V21: + the file's folder, "WAD/") */
 /* the strings used while RV = 1 are in work RAM: the cart's .rodata is not at 0x880000 then */
 static char sd_folder[] = SD_FOLDER;
@@ -623,6 +624,8 @@ static int sd_make_path(const char *name)
                 e = name;                                   /* MUSnn.BIN: "MUS" */
             for (j = 0; j < 3; j++)
                 sd_path[i++] = (e[j] >= 'a' && e[j] <= 'z') ? (char)(e[j] - 32) : e[j];
+            if (e == name && sd_musq)                       /* V22: the music's other sets - MUM/ medium, MUL/ low */
+                sd_path[i - 1] = sd_musq == 1 ? 'M' : 'L';
             sd_path[i++] = '/';
         }
     }
@@ -665,6 +668,28 @@ static void sd_mus_count(void)
             break;
     }
     sd_mus_tracks = n > 2 ? (uint16_t)(n - 1) : 0;
+}
+
+/* V22 (27 Dec 2026, the owner: a choice of music quality against frame rate): which sets are on the card - bit 0 MUS/
+   (8-bit, 44,100 Hz), bit 1 MUM/ (8-bit, 22,050 Hz), bit 2 MUL/ (4-bit, 22,050 Hz), each by its MUS02.BIN; the tracks
+   are counted in the first one there.  (SH2s parked) */
+uint16_t sd_mus_have = 0;
+static void sd_mus_sets(void)
+{
+    int32_t size;
+    uint8_t q, first = 3;
+    sd_mus_have = 0;
+    for (q = 0; q < 3; q++) {
+        sd_musq = q;
+        sd_mus_name(2);
+        size = 0;
+        if (ram_finfo(&size) == 0 && size > 0) {
+            sd_mus_have |= (uint16_t)(1 << q);
+            if (first == 3) first = q;
+        }
+    }
+    sd_musq = first == 3 ? 0 : first;
+    sd_mus_count();
 }
 
 /* ---- fpga/doomsfx kit 5 (V16, 24 Dec 2026, the owner: stereo, nothing cut): the track STREAMED -------------------------
@@ -811,6 +836,9 @@ static uint16_t sd_stream_open(uint32_t track, int loop)
 uint16_t sd_music(uint32_t track)
 {
     if (track & 0x2000) {
+        uint8_t q = (uint8_t)((track >> 8) & 3);            /* V22: the set (bits 9-8), when it is on the card */
+        if (q < 3 && (sd_mus_have & (1 << q)))
+            sd_musq = q;
         if (!sd_ok || (track & 0xFF) < 2 || (track & 0xFF) > sd_mus_tracks)
             return 0;
         return sd_stream_open(track & 0xFF, (track & 0x1000) != 0);
@@ -925,7 +953,7 @@ uint16_t sd_probe(void)
         sd_make_path(sd_bankfile);
         sd_bank_st = (uint16_t)ram_tomem(0x800000UL, 0x200000UL);
         sd_open_now = -1;
-        sd_mus_count();
+        sd_mus_sets();
     }
 #endif
     DIAG(sd_ok ? 0x0EE0 : 0x000E);      /* cyan: DIR.BIN found / red: not found */
