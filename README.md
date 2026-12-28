@@ -1,5 +1,53 @@
 # D32XR-FX: DOOM CD32X Fusion MODS
 
+## DOOM32X_SDFX: DOOM from the Mega EverDrive PRO's SD card (branch `sdcard`)
+
+**It works: V22 runs on the console (the owner, 28 Dec 2026).** Genesis + 32X + Mega EverDrive PRO, no Sega CD, no
+disc. For players: [PLAYERS_README.md](PLAYERS_README.md).
+
+**What it is**
+
+- DOOM CD32X Fusion v3.0 as one 4 MB `.32x` and a folder, `DOOM32X_SDFX`, on the EverDrive's SD card. Everything the
+  disc version took from the CD and the Sega CD comes from the card: the WADs, the sound effects, the music, the intro
+  video.
+- Fusion's own four games, byte for byte: DOOM, DOOM II, RESURRECTION, TNT MINI.
+- Sound from the cart's FPGA (`mega-pro.rbf`, kit 7, this project's sound core): six effect voices in stereo with
+  room echo, three sound packs, and the soundtrack streamed from the card while you play - high (44,100 Hz, 8-bit
+  ADPCM), medium (22,050 Hz, 8-bit) or low (22,050 Hz, 4-bit), or the Genesis chip (fm), or off.
+
+**What it isn't**
+
+- Not for any other cart: it needs the PRO's SD card commands and its FPGA. (The X7 has its own build, with a Sega CD
+  for the sound: section CARTX below.)
+- Not MD+: with a `.cue` beside the ROM the cart's MCU leaves the file commands unread. Put none there.
+- Not a new game or new maps: Fusion's games only, unchanged. The games converted from PC WADs are out (above).
+- Not a way round owning the game: no WAD, music or video is in this repository. The folder is built from your own
+  Fusion disc.
+- Not on the Mega EverDrive's stock core alone: without `mega-pro.rbf` beside the `.32x` there is no FPGA sound.
+- Not keeping its saves over a power-off yet, as far as these notes go (section CARTSD: the PRO's header declares no
+  save RAM, so the cart does not keep the save bank).
+
+**How it works**
+
+1. The EverDrive loads the `.32x` (the program and DOOM's main WAD, under 4 MB) and, because `mega-pro.rbf` is beside
+   it, this project's sound core in place of its own mapper. The core keeps krikzz's mapper and the path to the cart's
+   MCU, and adds the sound.
+2. The 68000 talks to the cart's MCU, which owns the SD card (krikzz's `edio` commands; `d32xr/src-md/sd_fs.c`). On a
+   32X those registers answer only with RV = 1, so that code runs from the 68000's work RAM with both SH2s kept off the
+   cart for the moment.
+3. The game's own file requests (the WADs' data) go to the card instead of the CD: the file is opened by name and read
+   512 bytes at a time through the MCU into the 32X's frame buffer, as the CD's reads were. The effects' bank is copied
+   whole into the cart's memory by the MCU (about 5 MB a second), where the core plays it from.
+4. Music: the 68000 feeds the track from its file into the cart's 512 KB SRAM chip a piece at a time; the core plays
+   from there. Nothing passes through the 32X's own sound.
+5. The intro video is copied from the card into the cart's memory and played from there.
+
+The card's folder: `WAD/`, `BIN/` (the game list, the effects), `MUS/`, `MUM/`, `MUL/` (the music's three sets),
+`ROQ/`; the `.32x` and `mega-pro.rbf` beside them. The whole account, version by version with what was measured:
+section CARTSD below. The deep-storage method itself: [MicroNut99/SDCard-DeepStorage](https://github.com/MicroNut99/SDCard-DeepStorage).
+
+**The rest of this page is the disc version** (Sega CD + 32X + a RAM cart) and the notes of every round.
+
 DOOM CD32X Fusion v3.0 on **Sega CD + 32X + a 4 / 8 / 16 MB RAM cart**, booted from a CD. No flash cart is needed.
 
 1. The disc boots, and the loader copies the game (and, on the 16 MB cart, the main WADs) into the RAM cart.
@@ -722,7 +770,7 @@ to. V11 with a Sega CD and an empty tray asked its Sub-CPU for the effects from 
   offered. The two numbers on the Music row are gone (the owner: "Those wont mean anything to anyone"). The stream
   costs what its data is: in ares 41.6 ms a second on high, 19.5 on medium, 8.8 on low, 0 samples held (measured
   before the numbers went). Verilator, kit 7's RTL against the model: an 8-bit 22,050 Hz stereo file and a 4-bit
-  22,050 Hz stereo file streamed, 0 samples different. Not on the console yet.
+  22,050 Hz stereo file streamed, 0 samples different. **On the console: it runs (the owner, 28 Dec 2026).**
 - **V19: the FPGA's output at half** (25 Dec 2026). V18 on the console: 19.0 ms a second for the 44,100 Hz stream
   (1.9 %; ares said 18), 29-30 samples held a track (once, at its start: not counting up), and crackling in busy
   scenes that went away with the CD volume down - the owner: "the SFX default output needs to go down with it". A voice
