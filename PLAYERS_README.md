@@ -46,6 +46,7 @@ Each folder has its own `README.TXT`.
 
   A set whose folder is not on the card is not offered. You can leave `MUM\` and `MUL\` off the card.
 - **The id logo video** at the start. Start skips it.
+- **Game saves** work as in the original.
 
 ## Good to know
 

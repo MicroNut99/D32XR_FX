@@ -11,6 +11,7 @@ disc. For players: [PLAYERS_README.md](PLAYERS_README.md).
   disc version took from the CD and the Sega CD comes from the card: the WADs, the sound effects, the music, the intro
   video.
 - Fusion's own four games, byte for byte: DOOM, DOOM II, RESURRECTION, TNT MINI.
+- **Game saves work** (the owner, on the console, 28 Dec 2026).
 - Sound from the cart's FPGA (`mega-pro.rbf`, kit 7, this project's sound core): six effect voices in stereo with
   room echo, three sound packs, and the soundtrack streamed from the card while you play - high (44,100 Hz, 8-bit
   ADPCM), medium (22,050 Hz, 8-bit) or low (22,050 Hz, 4-bit), or the Genesis chip (fm), or off.
@@ -24,8 +25,6 @@ disc. For players: [PLAYERS_README.md](PLAYERS_README.md).
 - Not a way round owning the game: no WAD, music or video is in this repository. The folder is built from your own
   Fusion disc.
 - Not on the Mega EverDrive's stock core alone: without `mega-pro.rbf` beside the `.32x` there is no FPGA sound.
-- Not keeping its saves over a power-off yet, as far as these notes go (section CARTSD: the PRO's header declares no
-  save RAM, so the cart does not keep the save bank).
 
 **How it works**
 
@@ -673,7 +672,7 @@ the commands). So there is no `.cue` beside `DOOM32XSD_<v>.32x`: a `.cue` there 
 On the console (21 Dec 2026): V1-V1F stopped at the SD card probe - the ROM header's `RA` (save RAM) entry and/or the I/O
 field `J6CM`: with the header as the SD probes' (`J6`, no save RAM entry; `crt0.s` under CARTSD) V1G / V1H / V2 boot,
 list the WADs and play. V3 added PLUTONIA (PLUTEX). With no save RAM declared, the EverDrive does not keep bank 31 on the
-card: **the saves are not kept over a power-off yet**.
+card: **the saves are not kept over a power-off yet**. (28 Dec 2026, V22: the owner - "game saves are working".)
 
 In ares (V4, the cartridge + a disc + the EverDrive with `ARES_EDIO_SD`): the menu from the card, DOOM started, the
 effects heard (the menu's and a pistol shot, through the Sega CD's PCM). V3: PLUTONIA's MAP01 with its own walls.
