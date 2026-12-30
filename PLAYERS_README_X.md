@@ -1,4 +1,4 @@
-# DOOM32X_SDCD @VERSION@ - player's readme
+# DOOM32X_SDFX @VERSION@ - player's readme
 
 DOOM for the Sega 32X, played from the Mega EverDrive @CART@'s SD card.
 
@@ -9,7 +9,7 @@ music; its tray can be empty.
 
 ## Setup
 
-1. Copy this folder, `DOOM32X_SDCD`, to the root of the SD card. Keep its folders as they are.
+1. Copy this folder, `DOOM32X_SDFX`, to the root of the SD card. Keep its folders as they are.
 2. Start `@ROM@` from the EverDrive's menu.
 
 After the start the screen is black for a few seconds: the intro video is being read from the card.
