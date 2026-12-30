@@ -24,7 +24,11 @@
 
 #define SD_ATTR __attribute__((section(".data"), aligned(2), noinline)) /* noinline: an inlined copy would run from the cart */
 
+#ifdef CARTX
+#define SD_FOLDER    "/DOOM32X_SDCD/"     /* the X series (the owner, 29 Dec 2026): no FPGA effects there - SD card + Sega CD sound */
+#else
 #define SD_FOLDER    "/DOOM32X_SDFX/"     /* a fixed folder (the firmware measured answers no ROM_PATH) */
+#endif
 #define SD_DIRFILE   "DIR.BIN"
 #define SD_MAXFILES  12               /* DIR.BIN and the WADs (work RAM is nearly full) */
 #define SD_NAMELEN   20
@@ -242,6 +246,33 @@ static const char *x_file(void)
     return n;
 }
 
+/* X5 V1 (29 Dec 2026): the PRO's folders (V21) on the X series too - WAD/, BIN/, ROQ/ by the file's extension - and a
+   card with every file in the one folder (X7 V7 and before) goes on working: looked for there when it is not in its own.
+   DOOM32X.SAV stays beside the .32x */
+static uint32_t x_sub[3];               /* the folders' first clusters; 0: not there */
+static char x_subs[3][4] = { "WAD", "BIN", "ROQ" };
+
+static void x_subfind(void)
+{
+    int k;
+    for (k = 0; k < 3; k++)
+        x_sub[k] = x_find(x_dir, x_subs[k], 1) == 0 ? xn_clu : 0;
+}
+
+/* a file of the game's folder, by its name alone */
+static int x_ffind(const char *n)
+{
+    int l = 0, k, r;
+    while (n[l]) l++;
+    if (l > 4 && n[l - 4] == '.')
+        for (k = 0; k < 3; k++)
+            if (x_sub[k] && (n[l - 3] & 0xDF) == x_subs[k][0] && (n[l - 2] & 0xDF) == x_subs[k][1] && (n[l - 1] & 0xDF) == x_subs[k][2]) {
+                r = x_find(x_sub[k], n, 0);
+                if (r == 0) return 0;
+            }
+    return x_find(x_dir, n, 0);
+}
+
 /* where DOOM32X.SAV's sectors are */
 static void x_savfind(void)
 {
@@ -327,13 +358,14 @@ static int x7_probe(int32_t *size)
     if (!r) {
         r = x_mount();
         if (!r) {
-            if (x_find(x_dir, x_sndname, 0) == 0 && xn_size >= 0x8000) {
+            x_subfind();
+            if (x_ffind(x_sndname) == 0 && xn_size >= 0x8000) {
                 x_calibrate(x_lba(xn_clu));
                 x_cinit();
                 x_ctest(x_lba(xn_clu));
             }
             x_savfind();
-            r = x_find(x_dir, x_file(), 0);
+            r = x_ffind(x_file());
             if (!r) *size = (int32_t)xn_size;
         }
     }
@@ -346,7 +378,7 @@ static int x7_probe(int32_t *size)
 
 static int x7_finfo(int32_t *size)
 {
-    int r = x_find(x_dir, x_file(), 0);
+    int r = x_ffind(x_file());
     if (!r) *size = (int32_t)xn_size;
     return r;
 }
@@ -355,7 +387,7 @@ static int x7_select(int reopen, int32_t pos)
 {
     int r = 0;
     if (reopen) {
-        r = x_find(x_dir, x_file(), 0);
+        r = x_ffind(x_file());
         xf_first = xn_clu;
         xe_n = 0;
         xf_pos = 0;
@@ -646,7 +678,8 @@ static int sd_make_path(const char *name)
 uint16_t sd_mus_tracks = 0;
 uint16_t sd_mus_st = 0xFFFF;            /* (for a diagnostic) */
 #ifdef CARTX
-/* CARTX (the X series): no FPGA to play them */
+/* CARTX (the X series): no FPGA to play them, no music sets */
+uint16_t sd_mus_have = 0;
 uint16_t sd_music(uint32_t track) { (void)track; return 0; }
 uint32_t sd_stream_piece(void) { return 0; }
 uint32_t sd_stream_piece_t(void) { return 0; }

@@ -31,7 +31,14 @@
    there are is found at the start (x_cinit), never assumed; bank 28 and up are never touched (the X series keeps its OS
    and the save area there). The banks are seen through window 1 (CTRL1), which is the game's again before RV = 0 */
 #define X_CBANK  8
+/* X5 V1 (29 Dec 2026; build.sh X5=1): the X5 has 8 MB and takes ROMs of 7 MB at most - its last 1 MB, banks 14 and 15, is
+   left alone, presumed its menu's.  Banks 8-13 ran right on the owner's X5 (SDCard-DeepStorage xseries/x5probe, probe A):
+   those six are the cache there, and nothing past them is even tried */
+#ifdef CARTX5
+#define X_CEND   14
+#else
 #define X_CEND   28
+#endif
 #define X_CLINES 1008
 #define X_CTAGS  (X_CLINES * 512UL)
 #ifndef HOSTTEST
@@ -44,7 +51,7 @@
 static uint16_t x_cfg = 1;
 static uint8_t x_hc, x_fast;            /* a high-capacity card; the read loop (0 bytes .. 3 the fastest), x_calibrate */
 static uint8_t x_spc;                   /* log2 of the sectors in a cluster */
-static uint32_t x_fat, x_data, x_dir;   /* the FAT's and the data's first sector, DOOM32X_SDFX's first cluster */
+static uint32_t x_fat, x_data, x_dir;   /* the FAT's and the data's first sector, the game folder's first cluster */
 /* the stream */
 static uint8_t st_on, st_tok;           /* CMD18 running; inside a sector's data */
 static uint16_t st_w;                   /* the next word of the sector (0-256) */

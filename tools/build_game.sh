@@ -58,6 +58,8 @@ if [ -n "${CARTSD:-}" ]; then
   if [ -n "${CARTX:-}" ]; then
     sed -i '1i #define CARTX 1' "$B/src-md/sd_fs.c" "$B/src-md/vgm.c" "$B/src-md/scd_pcm.c" "$B/src-md/scd_roq.c" "$B/src-md/main.c" "$B/marssave.c" "$B/marshw.c" "$B/marssound.c" "$B/o_main.c"
     sed -i '1i .equ CARTX, 1' "$B/crt0.s" "$B/src-md/crt0.s"
+    # X5=1: the Mega EverDrive X5 (x7_sd.h: 7 MB of the cart at most)
+    [ -n "${X5:-}" ] && sed -i '1i #define CARTX5 1' "$B/src-md/sd_fs.c"
     # (this ROM is for one kind of cart: the probes for the others, in work RAM, make room for its own card code)
     echo > "$B/src-md/everdrive.c"
   fi

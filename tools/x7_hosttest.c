@@ -1,5 +1,5 @@
 /* x7_hosttest.c - d32xr/src-md/x7_sd.h (the X7's SD card reader) on a PC, against a pretend SDHC card over a real FAT32 image.
- *   cc -O1 -Wall -o /tmp/x7ht tools/x7_hosttest.c && /tmp/x7ht disk.img NAME.WAD the_same_file
+ *   cc -O1 -Wall -o /tmp/x7ht tools/x7_hosttest.c && /tmp/x7ht disk.img NAME.WAD the_same_file      (-DCARTX5: the X5)
  * The folder found, the file found, 30,000 reads at odd and even places, lengths and destinations - in runs that go on
  * and in jumps - each compared with the file, in the byte mode and the auto-read mode; the protocol checked. */
 #include <stdio.h>
@@ -56,7 +56,7 @@ static uint16_t psram[32][0x40000]; static uint16_t win1 = 1, hbanks = 32;      
 #define RV_ON(sr) (void)(sr = 0)
 #define RV_OFF(sr) (void)(sr)
 static void fb_byte(uint8_t *d, uint8_t v) { *d = v; }
-static char sd_folder[] = "/DOOM32X_SDFX/";
+static char sd_folder[] = "/DOOM32X_SDCD/";
 uint8_t vgm_lzss_buf[0x8000];
 #include "../d32xr/src-md/x7_sd.h"
 
@@ -71,13 +71,23 @@ int main(int ac, char **av)
     if ((k = x_find(x_dir, av[2], 0)) || xn_size != (uint32_t)n) { printf("find %d size %u\n", k, xn_size); return 1; }
     x_calibrate(x_lba(xn_clu));
     printf("cluster %u, size %u, calibrated %d\n", xn_clu, xn_size, x_fast); if (x_fast != 3) fails++;
-    { int q; for (q = 0; q < 4; q++) { uint16_t i, c; static const uint8_t hb[4] = {8, 16, 14, 32}, want[4] = {0, 8, 6, 20};
+    { int q; for (q = 0; q < 4; q++) { uint16_t i, c; static const uint8_t hb[4] = {8, 16, 14, 32};
+#ifdef CARTX5
+        static const uint8_t want[4] = {0, 6, 6, 6};    /* (never banks 14 and 15) */
+#else
+        static const uint8_t want[4] = {0, 8, 6, 20};
+#endif
         hbanks = hb[q]; for (i = 0; i < 32; i++) for (c = 0; c < 2048; c++) psram[i][0x3F000 + c] = (uint16_t)rand();
+        for (k = 0; k < 0x40000; k++) psram[14][k] = psram[15][k] = 0x5AA5;
         c = psram[2][0x3FC00]; x_cinit(); x_ctest(x_lba(xn_clu)); printf("a cart of %d banks: %d for the cache\n", hb[q], x_cbanks);
-        if (x_cbanks != want[q] || psram[2][0x3FC00] != c || win1 != 1) { printf("*** wrong\n"); fails++; } } }
+        if (x_cbanks != want[q] || psram[2][0x3FC00] != c || win1 != 1) { printf("*** wrong\n"); fails++; }
+#ifdef CARTX5
+        for (k = 0; k < 0x40000; k++) if (psram[14][k] != 0x5AA5 || psram[15][k] != 0x5AA5) { printf("*** bank 14 or 15 written\n"); fails++; break; }
+#endif
+        } }
     for (m = 0; m < 4; m++) {
         uint32_t pos = 0, c0 = cmds, total = 0;
-        g_close(); x_fast = (m & 1) ? 3 : 0; x_cbanks = m < 2 ? 0 : m == 2 ? 1 : 20; xf_first = xn_clu; xe_n = 0; srand(5 + m);
+        g_close(); x_fast = (m & 1) ? 3 : 0; x_cbanks = m < 2 ? 0 : m == 2 ? 1 : X_CEND - X_CBANK; xf_first = xn_clu; xe_n = 0; srand(5 + m);
         for (k = 0; k < 30000; k++) {
             uint16_t len = (rand() & 3) ? 512 : (uint16_t)(1 + rand() % 512); int o = !(rand() % 9), i;
             if (!(rand() % 40)) pos = (uint32_t)(((uint64_t)rand() * 7919) % n);
