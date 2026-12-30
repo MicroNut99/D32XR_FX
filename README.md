@@ -199,8 +199,8 @@ into the cart again.
 | 5x. DOOM 32X+CD for the X series | Mega EverDrive X3 / X5 / X7 + the disc in the Sega CD | `CARTCD=1 EDX=1 BRAMSAVE=1 DISC_NAME=DOOM32XCD_X_V9 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32XCD_X_V9/` (the save in the Sega CD's backup RAM) |
 | 5m. DOOM 32X+CD, MiSTer test | retrorepair's Mega Drive + Mega CD + 32X core for the MiSTer (not run on one yet) | `CARTCD=1 MISTER=1 DISC_NAME=DOOM32XCD_MISTER_TEST1 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32XCD_MISTER_TEST1/`: version 5 with diagnostics (`d32xr/mister_diag.h`): the cartridge summed at the start and before the texture list is read, the save RAM switched off when it is wrong, and a screen to photograph for that, a crash, an error or 45 s of nothing. For the MiSTer the `.32x` goes beside the `.cue` as `cart.rom`, with a US BIOS as `cd_bios.rom` |
 | 6. DOOM from the SD card | Mega EverDrive PRO + 32X (+ a Sega CD for the CD audio and effects) | `CARTSD=1 DISC_NAME=DOOM32X_SDFX_V22 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32X_SDFX_V20/`: `DOOM32X_SDFX_V20.32x` + `DOOM32X_SDFX/` (the WADs, SOUNDS.WAD) - section "CARTSD" |
-| **7. DOOM from the SD card, Mega EverDrive X5** | Mega EverDrive X5 + 32X + a Sega CD (no disc needed); ares only so far | `X5=1 DISC_NAME=DOOM32X_SDFX_X5_V1 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32X_SDFX_X5_V1/DOOM32X_SDFX/`: the folder for the card, the `.32x` in it - section "CARTX" |
-| **7b. The same, Mega EverDrive X7** | Mega EverDrive X7 + 32X + a Sega CD (no disc needed) | `CARTX=1 DISC_NAME=DOOM32X_SDFX_X7_V8 ./build.sh 2>&1 \| tee build_log.txt` | the same folder for the X7. Released so far: `DOOM32X_SDFX_X7_V7` |
+| **7. DOOM from the SD card, Mega EverDrive X5** | Mega EverDrive X5 + 32X + a Sega CD (no disc needed); ares only so far | `X5=1 DISC_NAME=DOOM32X_SDFX_X5_V2 ./build.sh 2>&1 \| tee build_log.txt` | `discs/DOOM32X_SDFX_X5_V1/DOOM32X_SDFX/`: the folder for the card, the `.32x` in it - section "CARTX" |
+| **7b. The same, Mega EverDrive X7** | Mega EverDrive X7 + 32X + a Sega CD (no disc needed) | `X7=1 DISC_NAME=DOOM32X_SDFX_X7_V8 ./build.sh 2>&1 \| tee build_log.txt` | the same folder for the X7. Released so far: `DOOM32X_SDFX_X7_V7` |
 
 **Not releases - Plutonia, with `ADDED_WADS=1` added to each command.** With its own walls, floors and skies (`PLUTEX=1`, section "Plutonia's own walls, floors and
 skies"; the same versions with `PLUTEX=1` added and a new name):
@@ -416,7 +416,7 @@ Fusion), part of it in stack space the game never reaches.
 | `BRAMSAVE=1` | both | the save as the file `D32XR_DOOM_` (32 blocks) in the Sega CD's backup RAM instead of the cart's save area; the first boot moves a cart save over (1b). The default disc name gets `_BRAM`. Not with `CART=ED` |
 | `CARTCD=1` | DOOM | the 32X+CD version (5): the game as a cartridge ROM for a flash cart's SD card + the disc it reads; names get `_32XCD`. Not with `CART`, `EDCD`, `CART4`, `BRAMSAVE` or `ROMMAPS` |
 | `PLUTEX=1` | DOOM | Plutonia's own walls, floors and skies, and MAP28 / MAP29 (section "Plutonia's own walls, floors and skies"). The names get `_PLUTEX`. With `CARTCD=1` the cartridge is for the Mega EverDrive PRO only. Not with `ROMMAPS` |
-| `CARTX=1` | DOOM | the SD card build for the Mega EverDrive X7 (7b; sets `CARTSD=1 EDX=1`) |
+| `X7=1` (or `CARTX=1`) | DOOM | the SD card build for the Mega EverDrive X7 (7b; sets `CARTSD=1 EDX=1`) |
 | `X5=1` | DOOM | the same for the Mega EverDrive X5 (7): `CARTX=1` with the cache in banks 8-13 only |
 | `EDX=1` | DOOM | with `CARTCD=1 PLUTEX=1` (5c): the cartridge for the Mega EverDrive X3 / X5 / X7 instead of the PRO - its save in the upper 256 KB of bank 31, CTRL0's X bit (32X mode) set. The names get `_X`. Never run 5b on an X-series cart or 5c on a PRO: each writes its save where the other cart's OS keeps its own data |
 | `PLUT_INTERPIC=<file>` | DOOM | Plutonia's intermission picture: your own picture file in place of the WAD's `INTERPIC` (a 320 x 200 picture fills the screen as the WAD's does). Without it, a `data/plutonia_interpic.png` (or `.jpg`) is used when there is one; neither: the WAD's own. Every version with Plutonia. The picture stays in `data/`, never in the repository |
@@ -642,10 +642,15 @@ EverDrive's PSRAM), so the game can write its own image while it runs.
 
 ## CARTX: DOOM on the Mega EverDrive X5 and X7 (22 Dec 2026; the X5 29 Dec 2026)
 
-As V11 is on the PRO: one 4 MB `.32x` and the `DOOM32X_SDFX/` folder on the SD card.
+As V11 is on the PRO: one 4 MB `.32x` and one folder on the SD card.
+
+**The names** (the owner, 29 Dec 2026: "This is the name convention for the project. each is tied to a switch"): `DOOM32X_SDFX` is the PRO's
+(`CARTSD=1`), `DOOM32X_SDFX_X5` the X5's (`X5=1`), `DOOM32X_SDFX_X7` the X7's (`X7=1`). The folder on the card has the same name and the
+game opens that one only (`src-md/sd_fs.c` `SD_FOLDER`), so a card says which version is on it. X5 V2 and X7 V8 are the first ones so; up to X5
+V1 and X7 V7 it was `DOOM32X_SDFX/` on every cart (a save there: copy `DOOM32X.SAV` over). In ares: both from the video to level 1.
 
 - **X7:** V5 ran on the console (23 Dec 2026). V7 not seen there yet.
-- **X5, `DOOM32X_SDFX_X5_V1`** (`X5=1`): the X7's program with two changes. The cache uses banks 8-13 only: the X5 has 8 MB and
+- **X5, `DOOM32X_SDFX_X5_V2`** (`X5=1`; V1 but for the folder's name): the X7's program with two changes. The cache uses banks 8-13 only: the X5 has 8 MB and
   takes ROMs of 7 MB at most, its last 1 MB (banks 14 and 15) is left to its menu; those six banks and the read loop passed
   on the owner's X5 (SDCard-DeepStorage `xseries/x5probe`, probe A). The files are in `WAD/`, `BIN/` and `ROQ/` as the PRO's
   (`src-md/sd_fs.c` `x_ffind`; a file not in its folder is looked for beside the `.32x`). In ares, with SD card images: the

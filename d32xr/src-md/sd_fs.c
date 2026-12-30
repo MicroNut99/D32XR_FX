@@ -24,7 +24,14 @@
 
 #define SD_ATTR __attribute__((section(".data"), aligned(2), noinline)) /* noinline: an inlined copy would run from the cart */
 
-#define SD_FOLDER    "/DOOM32X_SDFX/"     /* a fixed folder (the firmware measured answers no ROM_PATH) */
+/* a fixed folder (the firmware measured answers no ROM_PATH), named for the cart (the owner's names, 29 Dec 2026) */
+#if defined(CARTX5)
+#define SD_FOLDER    "/DOOM32X_SDFX_X5/"
+#elif defined(CARTX)
+#define SD_FOLDER    "/DOOM32X_SDFX_X7/"
+#else
+#define SD_FOLDER    "/DOOM32X_SDFX/"
+#endif
 #define SD_DIRFILE   "DIR.BIN"
 #define SD_MAXFILES  12               /* DIR.BIN and the WADs (work RAM is nearly full) */
 #define SD_NAMELEN   20

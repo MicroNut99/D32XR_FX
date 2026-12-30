@@ -116,12 +116,17 @@ fi
 # .cue of its name) and DOOM32X_SDFX/ (the WADs + DIR.BIN, tools/make_sd_dir.py) for the SD card's root. The names get
 # _SD. Left out (README "CARTSD"): the FMV intro, SOUNDS.WAD (the Sega CD's own effects), FM music of a disc WAD.
 # CARTX=1 (off by default; the owner, 22 Dec 2026: DOOM on the Mega EverDrive X7 / X5 the way V11 is on the PRO - one .32x
-# and the DOOM32X_SDFX folder on the SD card - with a Sega CD for the sound, no disc needed): the CARTSD=1 build with the card
+# and one folder on the SD card - with a Sega CD for the sound, no disc needed): the CARTSD=1 build with the card
 # read by the game itself (the X series has no MCU for games: src-md/x7_sd.h, SDCard-DeepStorage xseries/x7sd), no FPGA
 # core: the effects from the Sega CD's PCM chip and the FM music through its Word RAM, as Fusion has them (CD audio with a
 # disc in the drive); the save in DOOM32X.SAV on the card; the X series' CTRL0 bits (EDX=1).  Same folder as the PRO's.
-# X5=1 (off by default; the owner, 29 Dec 2026: "DOOM SDFX for Pro, X7 and X5"): CARTX=1 for the Mega EverDrive X5 - the
-# same game, its cache in the X5's banks 8-13 only (src-md/x7_sd.h).
+# X7=1, X5=1 (off by default): the switches for the two carts, each with its own name and its own folder on the card (the
+# owner, 29 Dec 2026: "This is the name convention for the project. each is tied to a switch"):
+#   CARTSD=1 -> DOOM32X_SDFX_Vnn     DOOM32X_SDFX/      the Mega EverDrive PRO
+#   X5=1     -> DOOM32X_SDFX_X5_Vnn  DOOM32X_SDFX_X5/   the X5: its cache in banks 8-13 only (src-md/x7_sd.h)
+#   X7=1     -> DOOM32X_SDFX_X7_Vnn  DOOM32X_SDFX_X7/   the X7: banks 8-27 (CARTX=1 is the same)
+[ -n "${X5:-}" ] && [ -n "${X7:-}" ] && { echo "*** X5=1 or X7=1, not both - stopping"; exit 1; }
+[ -n "${X7:-}" ] && CARTX=1
 [ -n "${X5:-}" ] && { CARTX=1; export X5; }
 if [ -n "${CARTX:-}" ]; then
   export CARTSD=1 CARTX EDX=1
@@ -475,7 +480,8 @@ echo
 echo "==> done: discs/$NAME/$NAME.cue (with its .bin)"
 if [ -n "${CARTX:-}" ]; then
   XC=X7; [ -n "${X5:-}" ] && XC=X5
-  XD="$HERE/discs/$NAME"; SDF="$XD/DOOM32X_SDFX"; rm -rf "$XD"; mkdir -p "$SDF"
+  FOLDER="DOOM32X_SDFX_$XC"; case "$NAME" in "$FOLDER"_*) ;; *) echo "*** WARNING: DISC_NAME should be ${FOLDER}_Vnn (it is $NAME)";; esac
+  XD="$HERE/discs/$NAME"; SDF="$XD/$FOLDER"; rm -rf "$XD"; mkdir -p "$SDF"
   cp "$HERE/build/$NAME.32x" "$SDF/"    # (the owner, 23 Dec 2026: the .32x ships in the folder)
   python3 "$HERE/tools/make_sd_dir.py" "$DISC" "$SDF"
   python3 "$HERE/tools/make_x7sav.py" "$SDF/DOOM32X.SAV"
@@ -483,10 +489,10 @@ if [ -n "${CARTX:-}" ]; then
   # X5 V1 (29 Dec 2026): the PRO's folders (V21); src-md/sd_fs.c x_ffind reads the old one-folder card too
   mkdir -p "$SDF/WAD" "$SDF/BIN" "$SDF/ROQ"
   mv "$SDF"/*.WAD "$SDF/WAD/"; mv "$SDF"/*.BIN "$SDF/BIN/"; mv "$SDF"/*.ROQ "$SDF/ROQ/" 2>/dev/null || true
-  sed -e "s/@VERSION@/${NAME#DOOM32X_SDFX_}/" -e "s/@ROM@/$NAME.32x/g" -e "s/@CART@/$XC/g" "$HERE/PLAYERS_README_X.md" > "$SDF/PLAYERS_README.md"
-  for d in WAD ROQ; do cp "$HERE/sdfolder/$d/README.TXT" "$SDF/$d/README.TXT"; done; cp "$HERE/sdfolder/BIN_X/README.TXT" "$SDF/BIN/"
+  sed -e "s/@VERSION@/${NAME##*_}/" -e "s/@ROM@/$NAME.32x/g" -e "s/@CART@/$XC/g" "$HERE/PLAYERS_README_X.md" > "$SDF/PLAYERS_README.md"
+  for d in WAD ROQ BIN; do S=$d; [ $d = BIN ] && S=BIN_X; sed "1s/DOOM32X_SDFX/$FOLDER/" "$HERE/sdfolder/$S/README.TXT" > "$SDF/$d/README.TXT"; done
   cp "$HERE/CREDITS.md" "$SDF/CREDITS.TXT"
-  echo "==> the SD card (Mega EverDrive $XC): discs/$NAME/DOOM32X_SDFX/ to the card's root (the game, $NAME.32x, is in it)"
+  echo "==> the SD card (Mega EverDrive $XC): discs/$NAME/$FOLDER/ to the card's root (the game, $NAME.32x, is in it)"
   exit 0
 fi
 if [ -n "${CARTSD:-}" ]; then
